@@ -1607,63 +1607,76 @@ const MealPlanTable = () => {
                         })}
                       </motion.tr>
 
-                      {/* Expanded Recipe Row */}
-                      <tr>
-                        <td colSpan={1}></td>
-                        {meals.map((meal) => {
-                          const rowKey = `${day}-${meal.key}`;
-                          return (
-                            <td
-                              key={meal.key}
-                              colSpan={1}
-                              className="px-4 py-1.5"
-                            >
+                      {/* Expanded Recipe Row (Full Width) */}
+                      {meals.some((m) => expandedRows[`${day}-${m.key}`]) && (
+                        <tr>
+                          <td colSpan={4} className="px-3 pb-3 pt-1">
+                            <div className="space-y-3">
                               <AnimatePresence>
-                                {expandedRows[rowKey] && (
-                                  <motion.div
-                                    initial={{ opacity: 0, height: 0 }}
-                                    animate={{ opacity: 1, height: "auto" }}
-                                    exit={{ opacity: 0, height: 0 }}
-                                    transition={{ duration: 0.3 }}
-                                    className="bg-gray-50 rounded-xl p-4 border-l-4 border-gray-900 shadow-inner"
-                                  >
-                                    <div className="flex items-start gap-3">
-                                      <div className="bg-gray-200 p-2 rounded-lg flex-shrink-0">
-                                        <FireIcon className="h-4 w-4 text-gray-800" />
+                                {meals.map((meal) => {
+                                  const rowKey = `${day}-${meal.key}`;
+                                  if (!expandedRows[rowKey]) return null;
+                                  return (
+                                    <motion.div
+                                      key={rowKey}
+                                      initial={{ opacity: 0, y: -8 }}
+                                      animate={{ opacity: 1, y: 0 }}
+                                      exit={{ opacity: 0, y: -8 }}
+                                      transition={{ duration: 0.2 }}
+                                      className="bg-white rounded-2xl border border-indigo-100 shadow-lg overflow-hidden"
+                                    >
+                                      {/* Recipe Header */}
+                                      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-purple-950 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                                        <div className="flex items-center gap-2.5">
+                                          <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
+                                            {day} · {meal.key}
+                                          </span>
+                                          <h4 className="font-bold text-sm sm:text-base text-white">
+                                            {meal.data?.dish || "Recipe Instructions"}
+                                          </h4>
+                                        </div>
+
+                                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                                          <span className="px-2.5 py-1 rounded-lg bg-white/10 text-amber-200">
+                                            {meal.data?.calories || 0} kcal
+                                          </span>
+                                          <span className="px-2 py-1 rounded-lg bg-blue-500/20 text-blue-200">
+                                            P: {meal.data?.protein || 0}g
+                                          </span>
+                                          <span className="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-200">
+                                            F: {meal.data?.fats || 0}g
+                                          </span>
+                                          <span className="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-200">
+                                            C: {meal.data?.carbs || 0}g
+                                          </span>
+                                          <button
+                                            type="button"
+                                            onClick={() => toggleRow(day, meal.key)}
+                                            className="ml-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                                          >
+                                            Close
+                                          </button>
+                                        </div>
                                       </div>
-                                      <div className="flex-1">
-                                        <h4 className="font-bold text-gray-900 mb-2 text-sm">
-                                          Recipe Instructions
-                                        </h4>
-                                        <p className="text-sm text-gray-700 leading-snug">
+
+                                      {/* Recipe Body & Recommendations */}
+                                      <div className="p-5 bg-gradient-to-br from-white to-gray-50/70">
+                                        <div className="flex items-center gap-3 text-xs text-gray-500 font-medium mb-2.5">
+                                          <span className="inline-flex items-center gap-1">
+                                            <ClockIcon className="h-3.5 w-3.5 text-indigo-500" />
+                                            Prep: 15 min
+                                          </span>
+                                          <span className="inline-flex items-center gap-1">
+                                            <StarIcon className="h-3.5 w-3.5 text-amber-400" />
+                                            Easy
+                                          </span>
+                                        </div>
+
+                                        <p className="text-sm text-gray-700 leading-relaxed bg-gray-50 border border-gray-200/80 rounded-xl p-3.5">
                                           {meal.data?.recipe ||
                                             "Recipe instructions will be available soon. This meal has been carefully selected to meet your nutritional needs and taste preferences."}
                                         </p>
 
-                                        {/* Recipe Meta-data */}
-                                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs text-gray-600 font-medium">
-                                          <span className="flex items-center gap-1">
-                                            <ClockIcon className="h-3 w-3 text-gray-500" />{" "}
-                                            Prep: 15 min
-                                          </span>
-                                          <span className="flex items-center gap-1">
-                                            <StarIcon className="h-3 w-3 text-yellow-500" />{" "}
-                                            Easy
-                                          </span>
-                                          <span className="flex items-center gap-1">
-                                            <FireIcon className="h-3 w-3 text-gray-500" />{" "}
-                                            {meal.data?.calories || "0"} kcal
-                                          </span>
-                                          <span className="flex items-center gap-1">
-                                            <span className="text-gray-500">P: {meal.data?.protein || 0}g</span>
-                                          </span>
-                                          <span className="flex items-center gap-1">
-                                            <span className="text-gray-500">F: {meal.data?.fats || 0}g</span>
-                                          </span>
-                                          <span className="flex items-center gap-1">
-                                            <span className="text-gray-500">C: {meal.data?.carbs || 0}g</span>
-                                          </span>
-                                        </div>
                                         <MealProductRecommendations
                                           dish={meal.data?.dish}
                                           recipe={meal.data?.recipe}
@@ -1671,14 +1684,14 @@ const MealPlanTable = () => {
                                           onAddToCart={handleAddRecommendedToCart}
                                         />
                                       </div>
-                                    </div>
-                                  </motion.div>
-                                )}
+                                    </motion.div>
+                                  );
+                                })}
                               </AnimatePresence>
-                            </td>
-                          );
-                        })}
-                      </tr>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
                     </React.Fragment>
                   );
                 })}
