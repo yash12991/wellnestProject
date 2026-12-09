@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import Header from "../components/Header.jsx";
 import MealPlanTable from "../components/MealPlanTable.jsx";
 import DashNav from "../components/DashNav.jsx";
+import MealPlanChatPopup from "../components/MealPlanChatPopup.jsx";
 
 const MealPlanPage = () => {
   const [refreshKey, setRefreshKey] = useState(0);
@@ -26,6 +27,7 @@ const MealPlanPage = () => {
           <MealPlanTable key={`mealplan-${refreshKey}`} />
         </div>
       </motion.main>
+      <MealPlanChatPopup />
     </div>
   );
 };

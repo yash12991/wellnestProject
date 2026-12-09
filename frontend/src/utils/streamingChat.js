@@ -8,10 +8,12 @@
 //   onError: (err) => { /* handle error */ }
 // });
 
+import { API_URL } from './api';
+
 export async function streamChatMessage({ sessionId, message, systemPrompt, signal, onChunk, onDone, onError }) {
   try {
     const token = localStorage.getItem('accessToken');
-    const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/v1/api/chat/message/stream`, {
+    const res = await fetch(`${API_URL}/v1/api/chat/message/stream`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

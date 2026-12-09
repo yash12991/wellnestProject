@@ -16,6 +16,8 @@ import ReactMarkdown from "react-markdown";
 import DashNav from "../../components/DashNav";
 import axios from "axios";
 import { API_URL } from "../../utils/api";
+import GeminiLiveOverlay from "../../components/GeminiLiveOverlay";
+import { Radio, Mic } from "lucide-react";
 import "./AIChatbot.css";
 
 const AIChatbot = () => {
@@ -27,6 +29,8 @@ const AIChatbot = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [recipeMode, setRecipeMode] = useState(false);
   const [mealPlanMode, setMealPlanMode] = useState(false);
+  const [geminiLiveOpen, setGeminiLiveOpen] = useState(false);
+  const [isListeningInput, setIsListeningInput] = useState(false);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -775,6 +779,15 @@ Remember: You're here to support ${
           </div>
           <div className="chat-actions">
             <button
+              type="button"
+              onClick={() => setGeminiLiveOpen(true)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white text-xs font-bold shadow-lg hover:shadow-indigo-500/30 hover:scale-105 transition-all"
+              title="Start Gemini Live Voice Mode"
+            >
+              <Radio className="w-3.5 h-3.5 animate-pulse" />
+              <span>Gemini Live</span>
+            </button>
+            <button
               className="action-btn"
               onClick={refreshChat}
               title="Refresh Chat History"
@@ -999,6 +1012,31 @@ Remember: You're here to support ${
                 {mealPlanMode && <span className="meal-plan-mode-indicator">🍽️</span>}
               </button>
               <button
+                type="button"
+                onClick={() => {
+                  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                  if (!SR) return;
+                  const rec = new SR();
+                  rec.lang = "en-US";
+                  rec.onstart = () => setIsListeningInput(true);
+                  rec.onresult = (e) => {
+                    const spoken = e.results?.[0]?.[0]?.transcript;
+                    if (spoken) setInputMessage((prev) => (prev ? `${prev} ${spoken}` : spoken));
+                  };
+                  rec.onerror = () => setIsListeningInput(false);
+                  rec.onend = () => setIsListeningInput(false);
+                  rec.start();
+                }}
+                className={`p-2 rounded-full transition-all ${
+                  isListeningInput
+                    ? "bg-emerald-500 text-white animate-pulse"
+                    : "text-gray-500 hover:bg-gray-100"
+                }`}
+                title="Voice to text"
+              >
+                <Mic className="w-4 h-4" />
+              </button>
+              <button
                 className="send-btn"
                 onClick={handleSendMessage}
                 disabled={!inputMessage.trim() || isTyping}
@@ -1009,6 +1047,32 @@ Remember: You're here to support ${
           </div>
         </motion.div>
       </div>
+
+      <GeminiLiveOverlay
+        isOpen={geminiLiveOpen}
+        onClose={() => setGeminiLiveOpen(false)}
+        sessionId={sessionId}
+        createSystemPrompt={createSystemPrompt}
+        onTurnComplete={({ userText, aiText }) => {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `live-user-${Date.now()}`,
+              text: userText,
+              sender: "user",
+              timestamp: new Date(),
+              typing: false,
+            },
+            {
+              id: `live-ai-${Date.now() + 1}`,
+              text: aiText,
+              sender: "ai",
+              timestamp: new Date(),
+              typing: false,
+            },
+          ]);
+        }}
+      />
     </div>
   );
 };
