@@ -1753,159 +1753,62 @@ const MealPlanTable = () => {
               </ul>
             )}
 
-            {/* ✨ AI Assistant Card */}
-            <div className="mt-6 bg-gradient-to-r from-gray-900 via-gray-800 to-black rounded-xl shadow-lg p-4 text-white flex flex-col items-center justify-center text-center space-y-3 relative overflow-hidden hover:shadow-xl transition-shadow duration-300">
-              {/* Decorative Glow */}
-              <div className="absolute -top-16 -right-16 w-40 h-40 bg-pink-500/20 rounded-full blur-3xl"></div>
-              <div className="absolute -bottom-20 -left-16 w-44 h-44 bg-indigo-500/20 rounded-full blur-3xl"></div>
+            {/* Aarav AI Assistant Card */}
+            <div className="mt-5 bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 rounded-2xl shadow-lg p-5 text-white text-center space-y-3 relative overflow-hidden border border-white/10">
+              <div className="absolute -top-12 -right-12 w-36 h-36 bg-emerald-400/20 rounded-full blur-2xl"></div>
+              <div className="absolute -bottom-12 -left-12 w-36 h-36 bg-purple-500/20 rounded-full blur-2xl"></div>
 
-              {/* Content */}
-              <div className="relative z-10">
-                <h3 className="text-xl font-bold mb-1 flex items-center justify-center gap-1">
-                  ✨ Try Something New
-                </h3>
-                <p className="text-sm text-gray-300 mb-3 max-w-xs mx-auto">
-                  Explore personalized meal ideas and nutrition insights powered
-                  by our AI Assistant.
+              <div className="relative z-10 space-y-2.5">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-300">
+                  Aarav AI Companion
+                </p>
+                <h3 className="text-lg font-bold">Need Meal Ideas?</h3>
+                <p className="text-xs text-indigo-100/80 leading-relaxed">
+                  Chat live with Aarav for instant swaps, macro breakdowns, and recipes.
                 </p>
 
-                {/* CTA Button */}
                 <button
+                  type="button"
                   onClick={() => navigate("/dashboard/AI")}
-                  className="bg-white text-gray-900 font-semibold px-3 py-2 rounded-lg shadow-md hover:bg-gray-200 transition-all duration-300 flex items-center gap-1 mx-auto text-sm"
+                  className="w-full bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-bold px-4 py-2.5 rounded-xl shadow-md transition-all text-xs"
                 >
-                  <span>Ask AI</span>
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    strokeWidth="2"
-                    stroke="currentColor"
-                    className="w-3 h-3"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M17.25 8.25L21 12l-3.75 3.75M21 12H3"
-                    />
-                  </svg>
+                  Open Aarav AI →
                 </button>
 
-                {/* Optional Quick Action Chips */}
-                <div className="flex flex-wrap justify-center gap-1 mt-3">
-                  {["Suggest meal", "Calorie analysis", "Diet plan"].map(
-                    (item) => (
-                      <span
-                        key={item}
-                        className="px-2 py-0.5 bg-gray-700 text-white rounded-lg text-xs cursor-pointer hover:bg-gray-600 transition"
-                      >
-                        {item}
-                      </span>
-                    )
-                  )}
+                <div className="flex flex-wrap justify-center gap-1.5 pt-1">
+                  {["Suggest meal", "Calorie analysis", "Diet plan"].map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => navigate("/dashboard/AI")}
+                      className="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-white/90 rounded-lg text-[11px] font-medium border border-white/10 transition"
+                    >
+                      {item}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
-            <div className="mt-6 bg-white rounded-xl shadow-lg p-4 text-gray-900 flex flex-col space-y-4 relative overflow-hidden">
-              {/* Decorative Gradient Accents - only keeping one soft circle for style */}
-              <div className="absolute -bottom-20 -left-16 w-44 h-44 bg-gradient-to-r from-indigo-400 to-indigo-200 rounded-full blur-3xl"></div>
 
-              {/* Card Header */}
-              <div className="relative z-10 text-center">
-                <h3 className="text-xl font-bold mb-1">Healthy Tips</h3>
-                <p className="text-sm text-gray-600 max-w-xs mx-auto">
-                  Boost your wellness with these simple daily habits.
-                </p>
-              </div>
-
-              {/* Tips Row */}
-              <div className="relative z-10 grid grid-cols-2 gap-2">
-                {/* Tip 1 */}
-                <div className="bg-green-500 p-2 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col items-center text-center">
-                  <svg
-                    className="w-4 h-4 mb-1 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M12 4v16m8-8H4"
-                    />
-                  </svg>
-                  <h4 className="font-semibold mb-0.5 text-white text-sm">
-                    Stay Hydrated
-                  </h4>
-                  <p className="text-xs text-white/90">
-                    Drink 2L water daily.
-                  </p>
+            {/* Clean Daily Wellness Habits */}
+            <div className="mt-5 bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-2.5">
+              <h4 className="text-sm font-bold text-gray-900">Daily Wellness Habits</h4>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-100">
+                  <p className="font-bold text-sky-900">Hydrate</p>
+                  <p className="text-[11px] text-sky-700">2L+ water daily</p>
                 </div>
-
-                {/* Tip 2 */}
-                <div className="bg-blue-500 p-2 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col items-center text-center">
-                  <svg
-                    className="w-4 h-4 mb-1 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M4 6h16M4 12h16M4 18h16"
-                    />
-                  </svg>
-                  <h4 className="font-semibold mb-0.5 text-white text-sm">
-                    Eat Veggies
-                  </h4>
-                  <p className="text-xs text-white/90">
-                    Include greens daily.
-                  </p>
+                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
+                  <p className="font-bold text-emerald-900">Greens</p>
+                  <p className="text-[11px] text-emerald-700">Veggies every meal</p>
                 </div>
-
-                {/* Tip 3 */}
-                <div className="bg-purple-500 p-2 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col items-center text-center">
-                  <svg
-                    className="w-4 h-4 mb-1 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M12 20l9-12H3l9 12z"
-                    />
-                  </svg>
-                  <h4 className="font-semibold mb-0.5 text-white text-sm">Move Daily</h4>
-                  <p className="text-xs text-white/90">
-                    Take short walks.
-                  </p>
+                <div className="p-2.5 rounded-xl bg-indigo-50 border border-indigo-100">
+                  <p className="font-bold text-indigo-900">Move</p>
+                  <p className="text-[11px] text-indigo-700">20-min daily walk</p>
                 </div>
-
-                {/* Tip 4 */}
-                <div className="bg-red-500 p-2 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col items-center text-center">
-                  <svg
-                    className="w-4 h-4 mb-1 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3 12l2-2m0 0l7-7 7 7M13 5v6h6"
-                    />
-                  </svg>
-                  <h4 className="font-semibold mb-0.5 text-white text-sm">Sleep Well</h4>
-                  <p className="text-xs text-white/90">
-                    Get 7-8 hours sleep.
-                  </p>
+                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100">
+                  <p className="font-bold text-amber-900">Sleep</p>
+                  <p className="text-[11px] text-amber-700">7–8 hrs quality rest</p>
                 </div>
               </div>
             </div>
