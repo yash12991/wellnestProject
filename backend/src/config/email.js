@@ -7,6 +7,9 @@ dotenv.config();
 // Initialize Resend
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+const FROM_EMAIL = process.env.EMAIL_FROM || 'WellNest <onboarding@resend.dev>';
+const DASHBOARD_URL = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/dashboard`;
+
 // Generate OTP
 export const generateOTP = () => {
     return Math.floor(100000 + Math.random() * 900000).toString();
@@ -18,7 +21,7 @@ export const sendOTPEmail = async (email, otp) => {
         console.log(`📧 Attempting to send OTP email to: ${email} using Resend`);
         
         const { data, error } = await resend.emails.send({
-            from: 'WellNest <onboarding@wellnest.sbs>',
+            from: FROM_EMAIL,
             to: [email],
             subject: 'Verify Your Email - WellNest OTP Code',
             text: `Welcome to WellNest!
@@ -259,7 +262,7 @@ export const sendMealPlanEmail = async (email, username, mealPlan) => {
                             <p style="color: #374151; font-size: 15px; margin-bottom: 20px; line-height: 1.6;">
                                 Track your progress, log meals, and get personalized recommendations in your WellNest dashboard.
                             </p>
-                            <a href="https://wellnest.sbs/dashboard" style="background: linear-gradient(135deg, #05d8a7, #059669); color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; font-size: 15px; display: inline-block; box-shadow: 0 4px 6px rgba(5, 216, 167, 0.2); transition: all 0.2s;">
+                            <a href="${DASHBOARD_URL}" style="background: linear-gradient(135deg, #05d8a7, #059669); color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; font-size: 15px; display: inline-block; box-shadow: 0 4px 6px rgba(5, 216, 167, 0.2); transition: all 0.2s;">
                                 🎯 Open Dashboard
                             </a>
                         </div>
@@ -299,7 +302,7 @@ export const sendMealPlanEmail = async (email, username, mealPlan) => {
             `;
 
         const { data, error } = await resend.emails.send({
-            from: 'WellNest <onboarding@wellnest.sbs>',
+            from: FROM_EMAIL,
             to: [email],
             subject: `Your Weekly Meal Plan from WellNest`,
             attachments: [
@@ -329,7 +332,7 @@ export const sendMealPlanEmail = async (email, username, mealPlan) => {
 export const sendTestMail = async () => {
     try {
         const { data, error } = await resend.emails.send({
-            from: 'WellNest <onboarding@wellnest.sbs>',
+            from: FROM_EMAIL,
             to: ['yash129912@gmail.com'],
             subject: 'Test Email from WellNest',
             html: '<p>This is a test email from <strong>WellNest</strong> using Resend!</p>',
