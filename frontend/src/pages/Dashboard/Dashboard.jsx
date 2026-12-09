@@ -1233,7 +1233,7 @@ function Dashboard() {
                   </div>
                   <div className="mt-6 pt-5 border-t border-purple-100/70 flex flex-wrap items-center gap-2.5 text-xs font-semibold">
                     <span className="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      Meals Logged Today: {loggedMeals.length}/3
+                      Meals Logged Today: {todayCompleted?.size || 0}/3
                     </span>
                     <span className="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
                       Calories Today: {nutritionalData.calories.current} / {nutritionalData.calories.max} kcal
