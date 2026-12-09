@@ -3,6 +3,41 @@
  * meal-to-product recommendation matching.
  */
 
+const FRESH_INGREDIENTS = [
+  "tomato", "tomatoes", "onion", "onions", "garlic", "ginger", "spinach", "palak",
+  "paneer", "tofu", "moong dal", "dal", "lentils", "chickpeas", "chana", "rajma",
+  "oats", "quinoa", "brown rice", "rice", "poha", "suji", "semolina", "besan",
+  "eggs", "egg", "chicken", "fish", "salmon", "tuna", "milk", "almond milk",
+  "yogurt", "greek yogurt", "curd", "butter", "ghee", "cheese", "olive oil",
+  "peanut butter", "almond butter", "almonds", "walnuts", "chia seeds", "flax seeds",
+  "banana", "apple", "berries", "blueberry", "strawberry", "mango", "avocado",
+  "lemon", "mint", "coriander", "cilantro", "curry leaves", "green chili",
+  "capsicum", "bell pepper", "broccoli", "carrot", "cucumber", "mushroom",
+  "potato", "sweet potato", "peas", "corn", "cabbage", "cauliflower", "beans",
+  "bread", "whole wheat bread", "tortilla", "honey", "whey protein",
+];
+
+/**
+ * Extracts individual fresh grocery ingredients from a dish title and recipe text.
+ */
+export function extractIngredientsList(dish = "", recipe = "", limit = 6) {
+  const combined = `${dish} ${recipe}`.toLowerCase();
+  const found = [];
+  for (const item of FRESH_INGREDIENTS) {
+    const regex = new RegExp(`\\b${item.replace(/\s+/g, "\\s+")}\\b`, "i");
+    if (regex.test(combined)) {
+      const normalized = item.replace(/s$/, (m) =>
+        ["oats", "eggs", "almonds", "walnuts", "lentils", "chickpeas", "berries", "peas", "beans", "onions", "tomatoes"].includes(item)
+          ? item
+          : m
+      );
+      if (!found.includes(normalized)) found.push(item);
+    }
+    if (found.length >= limit) break;
+  }
+  return found.length > 0 ? found : [extractGroceryQuery(dish)].filter(Boolean);
+}
+
 export function extractGroceryQuery(text = "") {
   if (!text) return "";
   const stopWords = new Set([
