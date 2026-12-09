@@ -101,27 +101,67 @@ const GeminiLiveOverlay = ({
       }
 
       stopSpeaking();
-      const utterance = new SpeechSynthesisUtterance(clean);
-      utterance.rate = 1.03;
-      utterance.pitch = 1.0;
 
-      const voices = window.speechSynthesis.getVoices();
-      const preferred =
-        voices.find(
-          (v) =>
-            v.lang.startsWith("en") &&
-            (v.name.includes("Google") ||
-              v.name.includes("Natural") ||
-              v.name.includes("Samantha"))
-        ) || voices.find((v) => v.lang.startsWith("en"));
-      if (preferred) utterance.voice = preferred;
+      const pickFemaleVoice = () => {
+        const voices = window.speechSynthesis.getVoices();
+        const enVoices = voices.filter((v) => v.lang?.toLowerCase().startsWith("en"));
+        const femaleHints = [
+          "google uk english female",
+          "google us english",
+          "aria",
+          "jenny",
+          "ava",
+          "samantha",
+          "karen",
+          "victoria",
+          "moira",
+          "tessa",
+          "allison",
+          "susan",
+          "zira",
+          "female",
+          "natural",
+        ];
+        const maleExclusions = ["male", "alex", "daniel", "fred", "aaron", "rishi", "david", "mark", "thomas"];
 
-      utterance.onstart = () => setLiveState("speaking");
-      utterance.onend = () => setLiveState("idle");
-      utterance.onerror = () => setLiveState("idle");
+        for (const hint of femaleHints) {
+          const match = enVoices.find((v) => {
+            const name = v.name.toLowerCase();
+            return name.includes(hint) && !maleExclusions.some((m) => name.includes(m));
+          });
+          if (match) return match;
+        }
+        return (
+          enVoices.find((v) => !maleExclusions.some((m) => v.name.toLowerCase().includes(m))) ||
+          enVoices[0] ||
+          null
+        );
+      };
 
-      setLiveState("speaking");
-      window.speechSynthesis.speak(utterance);
+      const startSpeech = () => {
+        const utterance = new SpeechSynthesisUtterance(clean);
+        utterance.rate = 1.0;
+        utterance.pitch = 1.08;
+
+        const chosenVoice = pickFemaleVoice();
+        if (chosenVoice) utterance.voice = chosenVoice;
+
+        utterance.onstart = () => setLiveState("speaking");
+        utterance.onend = () => setLiveState("idle");
+        utterance.onerror = () => setLiveState("idle");
+
+        setLiveState("speaking");
+        window.speechSynthesis.speak(utterance);
+      };
+
+      if (window.speechSynthesis.getVoices().length === 0) {
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.onvoiceschanged = null;
+          startSpeech();
+        };
+      } else {
+        startSpeech();
+      }
     },
     [stopSpeaking]
   );
