@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import DashNav from "../../components/DashNav";
 import LogHistory from "../../components/LogHistory";
+import HydrationTracker from "../../components/HydrationTracker";
 import {
   Check,
   Clock,
@@ -1584,8 +1585,9 @@ function Dashboard() {
 
           {/* Sidebar */}
           <div className="hidden lg:block lg:col-span-1">
-            <div className="sticky top-20">
+            <div className="sticky top-20 space-y-6">
               <MetricsDashboard userMetrics={user} />
+              <HydrationTracker />
             </div>
           </div>
         </div>

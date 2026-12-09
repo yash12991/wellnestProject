@@ -17,11 +17,10 @@ const MealPlanPage = () => {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-gray-50 to-purple-50/30">
       <DashNav />
       <motion.main
-        className="pt-20"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="relative z-10 w-full"
+        className="pt-20 relative z-10 w-full"
       >
         <div className="w-full">
           <MealPlanTable key={`mealplan-${refreshKey}`} />
