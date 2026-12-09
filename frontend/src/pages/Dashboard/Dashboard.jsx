@@ -467,33 +467,35 @@ const TodaysFocusCard = ({
   onClick,
 }) => (
   <div
-    className="relative bg-gradient-to-br from-purple-600 via-purple-700 to-indigo-700 text-white rounded-3xl p-8 shadow-2xl shadow-purple-500/40 overflow-hidden group cursor-pointer"
+    className="bg-gray-900 text-white rounded-2xl p-7 shadow-sm border border-gray-800 hover:bg-gray-800/95 transition-colors group cursor-pointer flex flex-col justify-between"
     onClick={onClick}
   >
-    <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700"></div>
-    <div className="absolute bottom-0 left-0 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl"></div>
-    <div className="relative z-10 flex flex-col justify-between h-full">
-      <div>
-        <Star size={28} className="text-amber-300 mb-3 animate-pulse" />
-        <p className="text-sm font-semibold mb-2 text-purple-200">
-          Today's Highest Calorie{" "}
-          {mealType
-            ? mealType.charAt(0).toUpperCase() + mealType.slice(1)
-            : "Meal"}
-        </p>
-        <h3 className="text-xl font-bold mb-2 leading-tight">{mealTitle}</h3>
-        {calories && (
-          <p className="text-base text-purple-200 mb-4">{calories} calories</p>
-        )}
+    <div>
+      <div className="flex items-center justify-between gap-2 mb-4">
+        <span className="px-2.5 py-1 rounded-md bg-white/10 text-emerald-400 text-[11px] font-semibold uppercase tracking-wider">
+          Recommended Now
+        </span>
+        <Clock size={16} className="text-gray-400" />
       </div>
-      <button className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg transition-all duration-300 bg-white text-gray-900 hover:bg-gray-50 shadow-md hover:shadow-lg hover:-translate-y-0.5 self-start">
-        <span>{ctaText}</span>
-        <ArrowRight
-          size={16}
-          className="group-hover:translate-x-1 transition-transform"
-        />
-      </button>
+      <p className="text-xs font-medium text-gray-400 capitalize mb-1.5">
+        {mealType || "Today's Meal"}
+      </p>
+      <h3 className="text-xl font-bold text-white mb-2 leading-snug">
+        {mealTitle}
+      </h3>
+      {calories && (
+        <p className="text-sm font-medium text-gray-300 mb-5">
+          {calories} kcal
+        </p>
+      )}
     </div>
+    <button className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl transition-colors bg-white text-gray-900 hover:bg-gray-100 self-start">
+      <span>{ctaText}</span>
+      <ArrowRight
+        size={15}
+        className="group-hover:translate-x-0.5 transition-transform"
+      />
+    </button>
   </div>
 );
 
