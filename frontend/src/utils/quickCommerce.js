@@ -3,6 +3,23 @@
  * meal-to-product recommendation matching.
  */
 
+export function extractGroceryQuery(text = "") {
+  if (!text) return "";
+  const stopWords = new Set([
+    "with", "and", "or", "in", "on", "of", "the", "a", "an", "for", "style",
+    "homemade", "roasted", "grilled", "steamed", "boiled", "baked", "fried",
+    "spiced", "crispy", "healthy", "fresh", "bowl", "salad", "curry", "masala",
+    "soup", "wrap", "sandwich", "smoothie", "toast", "cheela", "pulao", "khichdi",
+    "paratha", "roti", "stir", "fry", "special", "classic", "quick", "easy",
+  ]);
+  const words = text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length > 2 && !stopWords.has(w));
+  return (words.slice(0, 3).join(" ") || text).trim();
+}
+
 export const QUICK_STORES = [
   {
     id: "blinkit",

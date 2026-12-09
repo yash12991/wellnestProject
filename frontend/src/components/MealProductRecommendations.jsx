@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ShoppingCart, ExternalLink, Check } from "lucide-react";
 import { API_URL } from "../utils/api";
-import { QUICK_STORES, matchStoreProducts } from "../utils/quickCommerce";
+import { QUICK_STORES, matchStoreProducts, extractGroceryQuery } from "../utils/quickCommerce";
 
 /**
  * Renders recommended WellNest Store products for a given meal plus
@@ -107,7 +107,7 @@ const MealProductRecommendations = ({
           {QUICK_STORES.map((store) => (
             <a
               key={store.id}
-              href={store.buildUrl(dish)}
+              href={store.buildUrl(extractGroceryQuery(dish))}
               target="_blank"
               rel="noopener noreferrer"
               className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border transition-colors ${store.badgeClass}`}

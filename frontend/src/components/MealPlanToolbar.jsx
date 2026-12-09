@@ -6,7 +6,7 @@ import {
   CheckIcon,
   ClipboardDocumentIcon,
 } from "@heroicons/react/24/outline";
-import { QUICK_STORES } from "../utils/quickCommerce";
+import { QUICK_STORES, extractGroceryQuery } from "../utils/quickCommerce";
 
 const DAY_SHORT_LABELS = {
   monday: "Mon",
@@ -308,7 +308,7 @@ const MealPlanToolbar = ({
                           {QUICK_STORES.map((store) => (
                             <a
                               key={store.id}
-                              href={store.buildUrl(item.dish)}
+                              href={store.buildUrl(extractGroceryQuery(item.dish))}
                               target="_blank"
                               rel="noopener noreferrer"
                               className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border transition-colors ${store.badgeClass}`}

@@ -3,12 +3,15 @@ import React, { useState, useEffect } from "react";
 import { FiShoppingCart, FiFilter } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { API_URL } from "../../utils/api";
+import { API_URL, API_ENDPOINTS } from "../../utils/api";
+import { matchStoreProducts } from "../../utils/quickCommerce";
 import ProductCard from "../../components/ProductCard";
+import LiveNutritionFinder from "../../components/LiveNutritionFinder";
 import DashNav from "../../components/DashNav";
 import CartDialog from "../../components/CartDialog";
 import { Toaster } from "sonner"; 
 import { showToast } from "../../utils/toast"; 
+import { Sparkles } from "lucide-react";
 
 export default function Shop() {
   const navigate = useNavigate();
@@ -18,6 +21,8 @@ export default function Shop() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState("popularity");
   const [cartOpen, setCartOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("store"); // "store" | "live"
+  const [mealKeywords, setMealKeywords] = useState("");
 
   const token = localStorage.getItem("accessToken");
 
@@ -49,6 +54,24 @@ export default function Shop() {
   useEffect(() => {
     fetchProducts();
     fetchCart();
+
+    const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+    if (storedUser?._id && token) {
+      axios
+        .get(API_ENDPOINTS.MEALPLAN.LATEST(storedUser._id), {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        .then((res) => {
+          const days = res.data?.mealPlan?.plan || res.data?.plan || [];
+          const dishText = days
+            .flatMap((d) => [d?.breakfast?.dish, d?.lunch?.dish, d?.dinner?.dish])
+            .filter(Boolean)
+            .join(" ");
+          const goalText = storedUser?.fitnessGoal || storedUser?.goal || "";
+          setMealKeywords(`${dishText} ${goalText}`.trim());
+        })
+        .catch(() => {});
+    }
   }, [token]);
 
   // Add to cart
@@ -127,6 +150,9 @@ export default function Shop() {
     .sort(getSortFunction(sortBy));
 
   const cartCount = cart?.items?.reduce((sum, i) => sum + i.quantity, 0) || 0;
+  const recommendedProducts = mealKeywords
+    ? matchStoreProducts(mealKeywords, products, 4)
+    : [];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -138,14 +164,34 @@ export default function Shop() {
 
       <header className="bg-white shadow-lg border-b border-gray-200 mt-[140px] sm:mt-[140px] lg:mt-20">
         <div className="px-4 sm:px-6 py-4 sm:py-5 space-y-3 sm:space-y-4">
-          {/* Title */}
-          <div className="flex items-center justify-between">
+          {/* Title & Store Mode Switcher */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
               WellNest Store
             </h1>
-            <div className="hidden sm:flex items-center gap-2 text-sm text-gray-600">
-              <span className="font-medium">{filteredProducts.length}</span>
-              <span>Products</span>
+            <div className="flex items-center gap-2 bg-gray-100 p-1 rounded-xl self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={() => setActiveTab("store")}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  activeTab === "store"
+                    ? "bg-white text-indigo-700 shadow-sm"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                WellNest Store ({filteredProducts.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("live")}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  activeTab === "live"
+                    ? "bg-white text-emerald-700 shadow-sm"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                Live Food Finder
+              </button>
             </div>
           </div>
 
@@ -213,25 +259,58 @@ export default function Shop() {
         </div>
       </header>
 
-      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-        {filteredProducts.length > 0 ? (
-          filteredProducts.map((product) => (
-            <ProductCard
-              key={product._id}
-              product={product}
-              onAddToCart={() => addToCart(product)}
-            />
-          ))
+      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+        {activeTab === "live" ? (
+          <LiveNutritionFinder />
         ) : (
-          <div className="col-span-full text-center py-16 bg-white rounded-2xl shadow-lg flex flex-col items-center justify-center border border-gray-100">
-            <FiFilter className="h-12 w-12 text-gray-300 mb-4" />
-            <p className="text-gray-600 font-semibold text-lg mb-1">
-              No products found
-            </p>
-            <p className="text-gray-400 text-sm">
-              Try adjusting your filters or search query
-            </p>
-          </div>
+          <>
+            {recommendedProducts.length > 0 && (
+              <section className="bg-gradient-to-r from-indigo-50 via-purple-50/70 to-emerald-50/60 rounded-3xl p-5 sm:p-6 border border-indigo-100 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-gray-900 flex items-center gap-2">
+                      <Sparkles className="w-5 h-5 text-indigo-600" />
+                      Recommended for Your Meal Plan
+                    </h2>
+                    <p className="text-xs text-gray-600 mt-0.5">
+                      Matched to your weekly meals & nutrition goals
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {recommendedProducts.map((product) => (
+                    <ProductCard
+                      key={`rec-${product._id}`}
+                      product={product}
+                      onAddToCart={() => addToCart(product)}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+              {filteredProducts.length > 0 ? (
+                filteredProducts.map((product) => (
+                  <ProductCard
+                    key={product._id}
+                    product={product}
+                    onAddToCart={() => addToCart(product)}
+                  />
+                ))
+              ) : (
+                <div className="col-span-full text-center py-16 bg-white rounded-2xl shadow-lg flex flex-col items-center justify-center border border-gray-100">
+                  <FiFilter className="h-12 w-12 text-gray-300 mb-4" />
+                  <p className="text-gray-600 font-semibold text-lg mb-1">
+                    No products found
+                  </p>
+                  <p className="text-gray-400 text-sm">
+                    Try adjusting your filters or search query
+                  </p>
+                </div>
+              )}
+            </section>
+          </>
         )}
       </main>
 
