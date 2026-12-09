@@ -158,15 +158,15 @@ const MealPlanChatPopup = () => {
             className="mb-3 w-[92vw] sm:w-[400px] bg-white rounded-3xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[80vh]"
           >
             {/* Header */}
-            <div className="bg-gradient-to-r from-gray-900 via-indigo-950 to-purple-950 text-white px-5 py-4 flex items-center justify-between">
+            <div className="bg-gray-900 text-white px-5 py-4 flex items-center justify-between border-b border-gray-800">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center">
-                  <Wand2 className="w-4 h-4 text-emerald-300" />
+                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
+                  <Wand2 className="w-4 h-4 text-emerald-400" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold">AI Meal Plan Editor</h3>
-                  <p className="text-[11px] text-indigo-200">
-                    Instant AI meal swaps & customization
+                  <h3 className="text-sm font-semibold">AI Meal Editor</h3>
+                  <p className="text-[11px] text-gray-400">
+                    Instant meal swaps & customization
                   </p>
                 </div>
               </div>
@@ -335,13 +335,13 @@ const MealPlanChatPopup = () => {
       {/* Floating Toggle Button */}
       <motion.button
         type="button"
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.96 }}
+        whileHover={{ scale: 1.03 }}
+        whileTap={{ scale: 0.97 }}
         onClick={() => setIsOpen((v) => !v)}
-        className="ml-auto flex items-center gap-2 px-5 py-3.5 rounded-full bg-gradient-to-r from-gray-900 via-indigo-900 to-purple-900 text-white text-sm font-bold shadow-2xl border border-white/15 hover:shadow-indigo-500/30 transition-all"
+        className="ml-auto flex items-center gap-2 px-4 py-3 rounded-full bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold shadow-lg border border-gray-800 transition-colors"
       >
-        <Sparkles className="w-4 h-4 text-emerald-300" />
-        <span>{isOpen ? "Close AI Editor" : "AI Meal Editor"}</span>
+        <Sparkles className="w-4 h-4 text-emerald-400" />
+        <span>{isOpen ? "Close Editor" : "AI Meal Editor"}</span>
       </motion.button>
     </div>
   );

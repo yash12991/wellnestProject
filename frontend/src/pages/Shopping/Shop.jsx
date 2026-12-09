@@ -265,7 +265,7 @@ export default function Shop() {
         ) : (
           <>
             {recommendedProducts.length > 0 && (
-              <section className="bg-gradient-to-r from-indigo-50 via-purple-50/70 to-emerald-50/60 rounded-3xl p-5 sm:p-6 border border-indigo-100 shadow-sm">
+              <section className="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200 shadow-sm">
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h2 className="text-lg sm:text-xl font-bold text-gray-900 flex items-center gap-2">
