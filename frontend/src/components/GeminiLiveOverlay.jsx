@@ -6,7 +6,6 @@ import {
   Volume2,
   VolumeX,
   X,
-  Sparkles,
   Send,
   Radio,
 } from "lucide-react";
@@ -21,8 +20,15 @@ const stripMarkdown = (text = "") =>
     .replace(/\s+/g, " ")
     .trim();
 
+const LIVE_QUICK_CHIPS = [
+  "What should I eat today?",
+  "Quick 15-min workout",
+  "High-protein snack ideas",
+];
+
 /**
- * Fullscreen glassmorphic Gemini Live voice & real-time streaming experience.
+ * Fullscreen glassmorphic Aarav Live voice & real-time streaming experience
+ * with a personalized, multi-ring animated energy orb.
  */
 const GeminiLiveOverlay = ({
   isOpen,
@@ -31,11 +37,22 @@ const GeminiLiveOverlay = ({
   createSystemPrompt,
   onTurnComplete,
 }) => {
+  const storedUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("user") || "null");
+    } catch {
+      return null;
+    }
+  })();
+
+  const userName = storedUser?.username || "there";
+  const userGoal = storedUser?.fitnessGoal || storedUser?.goal || "";
+
   const [liveState, setLiveState] = useState("idle"); // idle | listening | thinking | speaking
   const [muted, setMuted] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [aiCaption, setAiCaption] = useState(
-    "Tap the orb or start speaking — I'm listening."
+    `Hey ${userName}, tap the orb or start speaking — I'm listening.`
   );
   const [manualInput, setManualInput] = useState("");
   const [speechSupported, setSpeechSupported] = useState(true);
@@ -119,7 +136,7 @@ const GeminiLiveOverlay = ({
       setErrorMsg("");
       setTranscript(trimmed);
       setLiveState("thinking");
-      setAiCaption("Thinking...");
+      setAiCaption("Aarav is thinking...");
 
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
@@ -129,7 +146,7 @@ const GeminiLiveOverlay = ({
 
       const systemPrompt = createSystemPrompt
         ? await createSystemPrompt()
-        : "You are Aarav, WellNest's friendly AI nutrition and fitness assistant. Keep live voice replies concise, warm, and actionable (2-4 sentences unless asked for details).";
+        : `You are Aarav, ${userName}'s personal WellNest AI nutrition and fitness companion. Keep live voice replies warm, concise, and actionable.`;
 
       let streamedText = "";
       let streamSucceeded = false;
@@ -196,6 +213,7 @@ const GeminiLiveOverlay = ({
       speakText,
       stopListening,
       stopSpeaking,
+      userName,
     ]
   );
 
@@ -298,12 +316,14 @@ const GeminiLiveOverlay = ({
 
   const orbGradient =
     liveState === "listening"
-      ? "from-emerald-400 via-teal-400 to-cyan-500"
+      ? "from-emerald-400 via-teal-300 to-cyan-500"
       : liveState === "thinking"
-      ? "from-amber-400 via-fuchsia-500 to-purple-600"
+      ? "from-amber-400 via-fuchsia-500 to-violet-600"
       : liveState === "speaking"
-      ? "from-blue-400 via-indigo-500 to-purple-500"
-      : "from-indigo-500 via-purple-500 to-pink-500";
+      ? "from-sky-400 via-indigo-500 to-purple-500"
+      : "from-teal-400 via-indigo-500 to-purple-600";
+
+  const isActiveVoice = liveState === "listening" || liveState === "speaking";
 
   return (
     <AnimatePresence>
@@ -312,15 +332,22 @@ const GeminiLiveOverlay = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] flex flex-col justify-between bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white p-6"
+          className="fixed inset-0 z-[100] flex flex-col justify-between bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950 via-slate-950 to-black text-white p-6"
         >
           {/* Top Bar */}
           <div className="flex items-center justify-between max-w-4xl w-full mx-auto">
-            <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md">
-              <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
-              <span className="text-xs font-semibold tracking-wide uppercase">
-                Gemini Live · WellNest
-              </span>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md">
+                <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
+                <span className="text-xs font-semibold tracking-wide">
+                  Aarav Live · {userName}
+                </span>
+              </div>
+              {userGoal && (
+                <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-[11px] font-semibold">
+                  Goal: {userGoal}
+                </span>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -344,58 +371,95 @@ const GeminiLiveOverlay = ({
                 type="button"
                 onClick={onClose}
                 className="p-2.5 rounded-full bg-white/10 hover:bg-rose-500/30 border border-white/15 transition-colors"
-                title="End Gemini Live"
+                title="End Aarav Live"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
           </div>
 
-          {/* Center Orb & Live Captions */}
+          {/* Center Personalized Multi-Ring Energy Orb & Live Captions */}
           <div className="flex flex-col items-center justify-center flex-1 max-w-2xl w-full mx-auto text-center px-4">
             <div className="relative flex items-center justify-center mb-10">
-              {/* Outer Ambient Pulse */}
+              {/* Outer Ambient Aurora */}
               <motion.div
                 animate={{
-                  scale:
-                    liveState === "listening" || liveState === "speaking"
-                      ? [1, 1.25, 1]
-                      : [1, 1.08, 1],
-                  opacity:
-                    liveState === "idle" ? [0.25, 0.4, 0.25] : [0.4, 0.7, 0.4],
+                  scale: isActiveVoice ? [1, 1.32, 1] : [1, 1.1, 1],
+                  opacity: liveState === "idle" ? [0.25, 0.45, 0.25] : [0.45, 0.8, 0.45],
                 }}
                 transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-                className={`absolute w-52 h-52 rounded-full bg-gradient-to-tr ${orbGradient} blur-2xl`}
+                className={`absolute w-64 h-64 rounded-full bg-gradient-to-tr ${orbGradient} blur-3xl`}
               />
 
-              {/* Interactive Orb Button */}
+              {/* Rotating Orbital Ring 1 */}
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: liveState === "thinking" ? 3 : 10, repeat: Infinity, ease: "linear" }}
+                className="absolute w-48 h-48 rounded-full border border-white/20 border-t-emerald-300/80 border-r-indigo-300/60"
+              />
+
+              {/* Counter-Rotating Orbital Ring 2 */}
+              <motion.div
+                animate={{ rotate: -360 }}
+                transition={{ duration: liveState === "thinking" ? 4.5 : 14, repeat: Infinity, ease: "linear" }}
+                className="absolute w-42 h-42 rounded-full border border-white/10 border-b-cyan-300/70 border-l-purple-300/60"
+                style={{ width: "10.5rem", height: "10.5rem" }}
+              />
+
+              {/* Interactive Core Orb */}
               <motion.button
                 type="button"
                 onClick={handleOrbClick}
-                whileTap={{ scale: 0.94 }}
+                whileTap={{ scale: 0.93 }}
                 animate={{
                   scale:
                     liveState === "speaking"
-                      ? [1, 1.06, 0.98, 1.04, 1]
+                      ? [1, 1.08, 0.97, 1.06, 1]
                       : liveState === "listening"
-                      ? [1, 1.04, 1]
-                      : 1,
+                      ? [1, 1.05, 1]
+                      : [1, 1.02, 1],
                 }}
-                transition={{ duration: 1.4, repeat: Infinity }}
-                className={`relative w-36 h-36 rounded-full bg-gradient-to-tr ${orbGradient} shadow-2xl flex items-center justify-center border border-white/30 cursor-pointer`}
+                transition={{ duration: 1.5, repeat: Infinity }}
+                className={`relative w-36 h-36 rounded-full bg-gradient-to-tr ${orbGradient} shadow-[0_0_50px_rgba(99,102,241,0.55)] flex flex-col items-center justify-center border border-white/40 cursor-pointer overflow-hidden`}
               >
-                <Sparkles className="w-12 h-12 text-white drop-shadow-lg" />
+                {/* Inner Gloss Highlight */}
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.45),transparent_60%)]" />
+
+                {/* Reactive Voice Bars */}
+                <div className="relative z-10 flex items-center gap-1.5 h-8">
+                  {[0.5, 0.9, 1, 0.75, 0.55].map((h, i) => (
+                    <motion.span
+                      key={i}
+                      animate={{
+                        height: isActiveVoice
+                          ? [8, Math.round(28 * h), 10, Math.round(24 * h), 8]
+                          : liveState === "thinking"
+                          ? [10, 18, 10]
+                          : [8, 12, 8],
+                      }}
+                      transition={{
+                        duration: isActiveVoice ? 0.7 : 1.4,
+                        repeat: Infinity,
+                        delay: i * 0.1,
+                      }}
+                      className="w-1.5 rounded-full bg-white/95 shadow-sm"
+                    />
+                  ))}
+                </div>
+                <span className="relative z-10 mt-1.5 text-[10px] font-bold uppercase tracking-widest text-white/90">
+                  {userName}
+                </span>
               </motion.button>
             </div>
 
             <div className="text-xs font-semibold uppercase tracking-widest text-indigo-300 mb-3">
               {liveState === "listening"
-                ? "Listening..."
+                ? "Listening to you..."
                 : liveState === "thinking"
-                ? "Streaming from Gemini..."
+                ? "Aarav is thinking..."
                 : liveState === "speaking"
                 ? "Speaking (tap orb to interrupt)"
-                : "Tap orb or mic to speak"}
+                : `Tap orb or mic to talk, ${userName}`}
             </div>
 
             {transcript && (
@@ -404,10 +468,25 @@ const GeminiLiveOverlay = ({
               </p>
             )}
 
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-6 py-4 max-h-48 overflow-y-auto w-full shadow-xl">
+            <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-6 py-4 max-h-44 overflow-y-auto w-full shadow-xl">
               <p className="text-base sm:text-lg text-white/95 leading-relaxed">
                 {aiCaption}
               </p>
+            </div>
+
+            {/* Quick Voice/Prompt Chips */}
+            <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
+              {LIVE_QUICK_CHIPS.map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  disabled={liveState === "thinking"}
+                  onClick={() => sendLiveQuery(chip)}
+                  className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white/90 transition-all disabled:opacity-40"
+                >
+                  {chip}
+                </button>
+              ))}
             </div>
 
             {errorMsg && (
@@ -446,7 +525,7 @@ const GeminiLiveOverlay = ({
                 type="text"
                 value={manualInput}
                 onChange={(e) => setManualInput(e.target.value)}
-                placeholder="Or type a message in Live mode..."
+                placeholder={`Ask Aarav anything, ${userName}...`}
                 className="flex-1 bg-transparent text-white placeholder-white/50 text-sm px-2 focus:outline-none"
               />
 

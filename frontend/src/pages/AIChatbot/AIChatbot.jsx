@@ -782,10 +782,10 @@ Remember: You're here to support ${
               type="button"
               onClick={() => setGeminiLiveOpen(true)}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white text-xs font-bold shadow-lg hover:shadow-indigo-500/30 hover:scale-105 transition-all"
-              title="Start Gemini Live Voice Mode"
+              title="Start Aarav Live Voice Mode"
             >
               <Radio className="w-3.5 h-3.5 animate-pulse" />
-              <span>Gemini Live</span>
+              <span>Aarav Live</span>
             </button>
             <button
               className="action-btn"
