@@ -1049,15 +1049,37 @@ const MealPlanTable = () => {
     }, 500);
   };
 
+  const todayName = new Date()
+    .toLocaleDateString("en-US", { weekday: "long" })
+    .toLowerCase();
+
+  const filteredDayNames = dayNames.filter((day) => {
+    if (selectedDay === "today" && day !== todayName) return false;
+    if (selectedDay !== "all" && selectedDay !== "today" && day !== selectedDay) {
+      return false;
+    }
+    if (!searchQuery.trim()) return true;
+    const entry = mealPlan.find((d) => d.day === day) || {};
+    const q = searchQuery.toLowerCase();
+    return ["breakfast", "lunch", "dinner"].some((slot) => {
+      const m = entry[slot];
+      return (
+        m?.dish?.toLowerCase().includes(q) ||
+        m?.recipe?.toLowerCase().includes(q)
+      );
+    });
+  });
+
   // Card View Component
   const CardView = () => (
-    <div className="meal-plan-cards">
-      {dayNames.map((day) => {
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mt-6">
+      {filteredDayNames.map((day) => {
         const entry = mealPlan.find((d) => d.day === day) || {};
-        const today = new Date()
-          .toLocaleDateString("en-US", { weekday: "long" })
-          .toLowerCase();
-        const isToday = day === today;
+        const isToday = day === todayName;
+        const dayKcal =
+          (Number(entry.breakfast?.calories) || 0) +
+          (Number(entry.lunch?.calories) || 0) +
+          (Number(entry.dinner?.calories) || 0);
 
         const meals = [
           {
@@ -1083,26 +1105,42 @@ const MealPlanTable = () => {
         return (
           <motion.div
             key={day}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 * dayNames.indexOf(day) }}
-            className={`day-card ${isToday ? "today" : ""}`}
+            transition={{ duration: 0.25 }}
+            className={`bg-white rounded-2xl p-5 border shadow-sm transition-all flex flex-col ${
+              isToday
+                ? "border-gray-900 ring-1 ring-gray-900/10"
+                : "border-gray-200 hover:border-gray-300"
+            }`}
           >
-            <div className="day-header">
-              <h3 className="day-title">
-                {day.charAt(0).toUpperCase() + day.slice(1)}
-                {isToday && <span className="today-badge">Today</span>}
-              </h3>
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
+              <div className="flex items-center gap-2">
+                <h3 className="text-lg font-bold text-gray-900 capitalize">
+                  {day}
+                </h3>
+                {isToday && (
+                  <span className="px-2 py-0.5 rounded-md bg-gray-900 text-white text-[10px] font-semibold uppercase tracking-wider">
+                    Today
+                  </span>
+                )}
+              </div>
+              <span className="text-xs font-semibold text-gray-500">
+                {dayKcal} kcal
+              </span>
             </div>
 
-            <div className="meals-grid">
+            <div className="space-y-3 flex-1">
               {meals.map((meal) => {
                 const mealId = `${day}-${meal.key}`;
                 const isFavorite = favorites.has(mealId);
                 const rowKey = `${day}-${meal.key}`;
 
                 return (
-                  <div key={meal.key} className="meal-card">
+                  <div
+                    key={meal.key}
+                    className="bg-gray-50/80 border border-gray-200/80 rounded-xl p-3.5 hover:bg-gray-50 transition-colors"
+                  >
                     <div className="meal-card-header">
                       <div className="meal-type">
                         {meal.icon}
@@ -1431,27 +1469,7 @@ const MealPlanTable = () => {
                 </tr>
               </thead>
               <tbody>
-                {dayNames
-                  .filter((day) => {
-                    const todayName = new Date()
-                      .toLocaleDateString("en-US", { weekday: "long" })
-                      .toLowerCase();
-                    if (selectedDay === "today" && day !== todayName) return false;
-                    if (selectedDay !== "all" && selectedDay !== "today" && day !== selectedDay) {
-                      return false;
-                    }
-                    if (!searchQuery.trim()) return true;
-                    const entry = mealPlan.find((d) => d.day === day) || {};
-                    const q = searchQuery.toLowerCase();
-                    return ["breakfast", "lunch", "dinner"].some((slot) => {
-                      const m = entry[slot];
-                      return (
-                        m?.dish?.toLowerCase().includes(q) ||
-                        m?.recipe?.toLowerCase().includes(q)
-                      );
-                    });
-                  })
-                  .map((day) => {
+                {filteredDayNames.map((day) => {
                   const entry = mealPlan.find((d) => d.day === day) || {};
                   const today = new Date()
                     .toLocaleDateString("en-US", { weekday: "long" })
