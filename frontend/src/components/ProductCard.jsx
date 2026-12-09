@@ -1,7 +1,8 @@
 // src/components/ProductCard.jsx
 import React from "react";
 import { API_URL } from '../utils/api';
-import { FiShoppingCart, FiStar, FiHeart } from "react-icons/fi";
+import { QUICK_STORES } from '../utils/quickCommerce';
+import { FiShoppingCart, FiStar, FiHeart, FiExternalLink } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 
 export default function ProductCard({ product = {}, onAddToCart }) {
@@ -105,6 +106,28 @@ export default function ProductCard({ product = {}, onAddToCart }) {
             <FiShoppingCart className="mr-1 h-3.5 w-3.5" />
             {inStock ? "Add" : "Notify"}
           </button>
+        </div>
+
+        {/* External Quick-Order Links */}
+        <div className="pt-2 mt-2 border-t border-gray-100">
+          <div className="flex items-center gap-1 flex-wrap">
+            <span className="text-[10px] font-semibold text-gray-400 mr-0.5 flex items-center gap-0.5">
+              <FiExternalLink className="h-2.5 w-2.5" />
+              Buy on:
+            </span>
+            {QUICK_STORES.map((store) => (
+              <a
+                key={store.id}
+                href={store.buildUrl(productName)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border transition-colors ${store.badgeClass}`}
+              >
+                {store.name}
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </div>

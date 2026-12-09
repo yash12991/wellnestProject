@@ -21,6 +21,7 @@ import { API_ENDPOINTS, API_URL } from "../utils/api";
 import axios from "axios";
 import CompareApplyModal from "./CompareApplyModal.jsx";
 import MealPlanToolbar from "./MealPlanToolbar.jsx";
+import MealProductRecommendations from "./MealProductRecommendations.jsx";
 // Styles for card view
 const cardViewStyles = `
   .meal-plan-cards {
@@ -455,6 +456,7 @@ const MealPlanTable = () => {
   const [completedMeals, setCompletedMeals] = useState([]);
   const [selectedDay, setSelectedDay] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [storeProducts, setStoreProducts] = useState([]);
   // AI Modal states
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [selectedMealForAI, setSelectedMealForAI] = useState(null);
@@ -478,7 +480,27 @@ const MealPlanTable = () => {
     };
     
     loadData();
+    axios
+      .get(`${API_URL}/v1/api/ecommerce/product`)
+      .then((res) => setStoreProducts(Array.isArray(res.data) ? res.data : []))
+      .catch(() => setStoreProducts([]));
   }, []);
+
+  const handleAddRecommendedToCart = async (product) => {
+    const token = localStorage.getItem("accessToken");
+    if (!token || !product?._id) return false;
+    try {
+      await axios.post(
+        `${API_URL}/v1/api/ecommerce/cart/add`,
+        { productId: product._id, quantity: 1 },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      return true;
+    } catch (err) {
+      console.error("Failed to add recommended product to cart:", err);
+      return false;
+    }
+  };
 
   useEffect(() => {
     const fetchFavorites = async () => {
@@ -1170,6 +1192,12 @@ const MealPlanTable = () => {
                               <span>F: {meal.data?.fats || 0}g</span>
                               <span>C: {meal.data?.carbs || 0}g</span>
                             </div>
+                            <MealProductRecommendations
+                              dish={meal.data?.dish}
+                              recipe={meal.data?.recipe}
+                              storeProducts={storeProducts}
+                              onAddToCart={handleAddRecommendedToCart}
+                            />
                           </div>
                         </motion.div>
                       )}
@@ -1636,6 +1664,12 @@ const MealPlanTable = () => {
                                             <span className="text-gray-500">C: {meal.data?.carbs || 0}g</span>
                                           </span>
                                         </div>
+                                        <MealProductRecommendations
+                                          dish={meal.data?.dish}
+                                          recipe={meal.data?.recipe}
+                                          storeProducts={storeProducts}
+                                          onAddToCart={handleAddRecommendedToCart}
+                                        />
                                       </div>
                                     </div>
                                   </motion.div>
