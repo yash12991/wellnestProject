@@ -7,6 +7,9 @@ import {
   CheckCircle2,
   Loader2,
   Wand2,
+  ChevronDown,
+  Calendar,
+  Check,
 } from "lucide-react";
 import axios from "axios";
 import { API_URL } from "../utils/api";
@@ -53,6 +56,7 @@ const MealPlanChatPopup = () => {
   const [selectedMeal, setSelectedMeal] = useState("lunch");
   const [input, setInput] = useState("");
   const [updating, setUpdating] = useState(false);
+  const [dayMenuOpen, setDayMenuOpen] = useState(false);
   const [messages, setMessages] = useState([
     {
       id: "welcome",
@@ -177,18 +181,58 @@ const MealPlanChatPopup = () => {
             </div>
 
             {/* Target Day & Meal Selector */}
-            <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-100 flex items-center gap-2">
-              <select
-                value={selectedDay}
-                onChange={(e) => setSelectedDay(e.target.value)}
-                className="flex-1 text-xs font-semibold capitalize bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              >
-                {DAYS.map((d) => (
-                  <option key={d} value={d}>
-                    {d.charAt(0).toUpperCase() + d.slice(1)}
-                  </option>
-                ))}
-              </select>
+            <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-100 flex items-center gap-2 relative">
+              <div className="relative flex-1">
+                <button
+                  type="button"
+                  onClick={() => setDayMenuOpen((v) => !v)}
+                  className="w-full flex items-center justify-between gap-2 text-xs font-semibold capitalize bg-white border border-gray-200 hover:border-indigo-300 rounded-xl px-3 py-2 text-gray-800 shadow-sm transition-all"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+                    {selectedDay}
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
+                      dayMenuOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {dayMenuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-xl border border-gray-200 py-1.5 z-50 overflow-hidden"
+                    >
+                      {DAYS.map((d) => {
+                        const active = selectedDay === d;
+                        return (
+                          <button
+                            key={d}
+                            type="button"
+                            onClick={() => {
+                              setSelectedDay(d);
+                              setDayMenuOpen(false);
+                            }}
+                            className={`w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
+                              active
+                                ? "bg-indigo-50 text-indigo-700"
+                                : "text-gray-700 hover:bg-gray-50"
+                            }`}
+                          >
+                            <span>{d}</span>
+                            {active && <Check className="w-3.5 h-3.5 text-indigo-600" />}
+                          </button>
+                        );
+                      })}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
               <div className="flex bg-gray-200/70 rounded-xl p-0.5">
                 {MEALS.map((m) => (
