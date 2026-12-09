@@ -24,6 +24,21 @@ import {
 import loaderGif from "../../assets/loader.gif";
 import { API_ENDPOINTS, API_URL } from "../../utils/api";
 import axios from "axios";
+import { QUICK_STORES, extractIngredientsList } from "../../utils/quickCommerce";
+
+const MEAL_TIMINGS = {
+  breakfast: { label: "7:00 AM – 10:30 AM", windowText: "Morning Fuel" },
+  lunch: { label: "12:30 PM – 3:00 PM", windowText: "Midday Energy" },
+  dinner: { label: "7:00 PM – 10:00 PM", windowText: "Evening Recovery" },
+};
+
+const getActiveMealSlotByTime = () => {
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  if (mins >= 300 && mins < 690) return "breakfast"; // 5:00 AM - 11:29 AM
+  if (mins >= 690 && mins < 1020) return "lunch"; // 11:30 AM - 4:59 PM
+  return "dinner"; // 5:00 PM - 4:59 AM
+};
 
 // --- Improved MetricItem ---
 const MetricItem = ({ title, value, color, icon, trend, progress }) => (
@@ -1243,6 +1258,10 @@ function Dashboard() {
 
               <TodaysFocusCard
                 mealTitle={(() => {
+                  const activeSlot = getActiveMealSlotByTime();
+                  const activeMeal = todayMeals[activeSlot];
+                  if (activeMeal?.dish) return activeMeal.dish;
+
                   const meals = [
                     highestCalorieMeals.breakfast,
                     highestCalorieMeals.lunch,
@@ -1250,14 +1269,13 @@ function Dashboard() {
                   ].filter((meal) => meal && meal.calories);
 
                   if (meals.length === 0) return "No meals planned for today";
-
-                  const highestCalorieMeal = meals.reduce((max, meal) =>
-                    !max || meal.calories > max.calories ? meal : max
-                  );
-
-                  return highestCalorieMeal.name;
+                  return meals[0].name;
                 })()}
                 calories={(() => {
+                  const activeSlot = getActiveMealSlotByTime();
+                  const activeMeal = todayMeals[activeSlot];
+                  if (activeMeal?.calories) return activeMeal.calories;
+
                   const calories = [
                     highestCalorieMeals.breakfast?.calories || 0,
                     highestCalorieMeals.lunch?.calories || 0,
@@ -1267,24 +1285,8 @@ function Dashboard() {
                   return maxCalories > 0 ? maxCalories : null;
                 })()}
                 mealType={(() => {
-                  const meals = [
-                    {
-                      type: "breakfast",
-                      calories: highestCalorieMeals.breakfast?.calories || 0,
-                    },
-                    {
-                      type: "lunch",
-                      calories: highestCalorieMeals.lunch?.calories || 0,
-                    },
-                    {
-                      type: "dinner",
-                      calories: highestCalorieMeals.dinner?.calories || 0,
-                    },
-                  ];
-
-                  return meals.reduce((max, meal) =>
-                    !max || meal.calories > max.calories ? meal : max
-                  ).type;
+                  const activeSlot = getActiveMealSlotByTime();
+                  return `${activeSlot} · ${MEAL_TIMINGS[activeSlot].label}`;
                 })()}
                 ctaText="View Recipe"
                 onClick={handleViewRecipe}
@@ -1318,6 +1320,12 @@ function Dashboard() {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                       {["breakfast", "lunch", "dinner"].map((key) => {
                         const meal = todayMeals[key];
+                        const activeSlot = getActiveMealSlotByTime();
+                        const isRecommendedNow = key === activeSlot;
+                        const timing = MEAL_TIMINGS[key];
+                        const quickIngredient = meal?.dish
+                          ? extractIngredientsList(meal.dish, meal.recipe || "", 1)[0]
+                          : null;
                         const icon =
                           key === "breakfast" ? (
                             <Clock size={20} />
@@ -1335,10 +1343,25 @@ function Dashboard() {
                         return (
                           <div
                             key={key}
-                            className={`group/meal relative bg-gradient-to-br from-white to-gray-50/80 p-6 rounded-2xl shadow-lg border transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col h-full ${
-                              isLogged ? "border-emerald-200 bg-gradient-to-br from-emerald-50/50 to-white" : "border-gray-200 hover:border-gray-300"
+                            className={`group/meal relative bg-white p-6 rounded-2xl shadow-sm border transition-all duration-200 hover:shadow-md flex flex-col h-full ${
+                              isLogged
+                                ? "border-emerald-300 bg-emerald-50/30"
+                                : isRecommendedNow
+                                ? "border-gray-900 ring-1 ring-gray-900/10"
+                                : "border-gray-200 hover:border-gray-300"
                             }`}
                           >
+                            <div className="flex items-center justify-between gap-2 mb-3">
+                              <span className="text-[11px] font-medium text-gray-500 flex items-center gap-1">
+                                <Clock size={12} className="text-gray-400" />
+                                {timing.label}
+                              </span>
+                              {isRecommendedNow && !isLogged && (
+                                <span className="px-2 py-0.5 rounded-md bg-gray-900 text-white text-[10px] font-semibold uppercase tracking-wider">
+                                  Recommended Now
+                                </span>
+                              )}
+                            </div>
                             {/* Status indicator */}
                             {isLogged && (
                               <div className="absolute top-4 right-4 w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg">
@@ -1369,7 +1392,7 @@ function Dashboard() {
                               </div>
                             </div>
                             
-                            <div className="flex-1 mb-6">
+                            <div className="flex-1 mb-4">
                               <p className="text-sm text-gray-600 leading-relaxed line-clamp-3">
                                 {meal?.recipe
                                   ? meal.recipe.length > 120
@@ -1377,6 +1400,24 @@ function Dashboard() {
                                     : meal.recipe
                                   : "Recipe will appear here."}
                               </p>
+                              {quickIngredient && (
+                                <div className="mt-3 flex items-center gap-1.5 flex-wrap">
+                                  <span className="text-[11px] font-medium text-gray-400">
+                                    Order {quickIngredient}:
+                                  </span>
+                                  {QUICK_STORES.slice(0, 2).map((store) => (
+                                    <a
+                                      key={store.id}
+                                      href={store.buildUrl(quickIngredient)}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className={`text-[10px] font-semibold px-2 py-0.5 rounded border transition-colors ${store.badgeClass}`}
+                                    >
+                                      {store.name}
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
                             </div>
 
                             <div className="flex gap-3 mt-auto">
