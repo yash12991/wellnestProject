@@ -63,43 +63,85 @@ export const QUICK_STORES = [
   },
 ];
 
+const WORKOUT_ONLY_KEYWORDS = [
+  "kettlebell",
+  "yoga mat",
+  "resistance band",
+  "jump rope",
+  "foam roller",
+];
+
 /**
- * Matches WellNest store products to a meal's dish/recipe/macros.
+ * Matches WellNest store products to a meal's dish/recipe/macros,
+ * excluding unrelated workout equipment and avoiding random fallbacks.
  */
-export function matchStoreProducts(mealText = "", products = [], limit = 3) {
+export function matchStoreProducts(mealText = "", products = [], limit = 2) {
   if (!Array.isArray(products) || products.length === 0) return [];
 
-  const tokens = mealText
-    .toLowerCase()
+  const lowerMeal = mealText.toLowerCase();
+  const tokens = lowerMeal
     .replace(/[^a-z0-9\s]/g, " ")
     .split(/\s+/)
     .filter((w) => w.length > 2);
 
-  const scored = products.map((product) => {
-    const haystack = `${product.name || ""} ${product.category || ""} ${
-      product.description || ""
-    } ${product.brand || ""}`.toLowerCase();
+  const scored = products
+    .filter((product) => {
+      if (product.inStock === false) return false;
+      const nameLower = (product.name || "").toLowerCase();
+      return !WORKOUT_ONLY_KEYWORDS.some((kw) => nameLower.includes(kw));
+    })
+    .map((product) => {
+      const nameLower = (product.name || "").toLowerCase();
+      const haystack = `${nameLower} ${product.category || ""} ${
+        product.description || ""
+      } ${product.brand || ""}`.toLowerCase();
 
-    let score = 0;
-    tokens.forEach((token) => {
-      if (haystack.includes(token)) score += 3;
-    });
+      let score = 0;
+      tokens.forEach((token) => {
+        if (haystack.includes(token)) score += 3;
+      });
 
-    if (
-      (mealText.toLowerCase().includes("protein") ||
-        mealText.toLowerCase().includes("paneer") ||
-        mealText.toLowerCase().includes("chicken") ||
-        mealText.toLowerCase().includes("egg")) &&
-      (haystack.includes("protein") || haystack.includes("whey"))
-    ) {
-      score += 4;
-    }
+      // Breakfast / toast / oats / tea / nut butter matches
+      if (
+        /(oat|toast|bread|smoothie|shake|banana|berry|almond|breakfast|cheela|poha|upma)/.test(
+          lowerMeal
+        ) &&
+        /(almond butter|herbal tea|meal replacement|protein energy bar)/.test(
+          nameLower
+        )
+      ) {
+        score += 5;
+      }
 
-    if (product.isPopular) score += 1;
-    if (product.inStock === false) score -= 5;
+      // High-protein / lunch / dinner / meal-prep matches
+      if (
+        /(protein|paneer|chicken|egg|dal|tofu|soy|lentil|quinoa)/.test(
+          lowerMeal
+        ) &&
+        /(whey protein|protein energy bar|meal prep container|digital food scale)/.test(
+          nameLower
+        )
+      ) {
+        score += 5;
+      }
 
-    return { product, score };
-  });
+      // Fish / salad / wellness / hydration matches
+      if (
+        /(fish|salmon|salad|bowl|soup|dinner|lunch|greens|spinach)/.test(
+          lowerMeal
+        ) &&
+        /(omega-3|vitamin d3|meal prep container|smart water bottle)/.test(
+          nameLower
+        )
+      ) {
+        score += 4;
+      }
+
+      if (score > 0 && product.isPopular) score += 1;
+
+      return { product, score };
+    })
+    .filter((entry) => entry.score > 0);
 
   return scored
     .sort((a, b) => b.score - a.score)
