@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { FiSearch, FiExternalLink, FiZap } from "react-icons/fi";
+import { FiSearch, FiExternalLink, FiZap, FiAward } from "react-icons/fi";
 import { QUICK_STORES } from "../utils/quickCommerce";
 
 const PRESET_QUERIES = [
@@ -10,11 +10,20 @@ const PRESET_QUERIES = [
   "Paneer",
   "Almonds",
   "Chia Seeds",
+  "Moong Dal",
 ];
+
+const NUTRISCORE_COLORS = {
+  a: "bg-emerald-600 text-white",
+  b: "bg-lime-500 text-white",
+  c: "bg-amber-400 text-gray-900",
+  d: "bg-orange-500 text-white",
+  e: "bg-rose-600 text-white",
+};
 
 /**
  * Live food & supplement product lookup powered by Open Food Facts API,
- * paired with 1-tap Blinkit/Zepto/BigBasket/Amazon/Flipkart order links.
+ * filtered for real nutrition facts & sorted by popularity, with 1-tap store links.
  */
 const LiveNutritionFinder = () => {
   const [query, setQuery] = useState("Whey Protein");
@@ -30,12 +39,29 @@ const LiveNutritionFinder = () => {
     try {
       const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(
         q
-      )}&search_simple=1&action=process&json=1&page_size=12&fields=product_name,brands,image_front_small_url,nutriments,code`;
+      )}&search_simple=1&action=process&json=1&sort_by=unique_scans_n&page_size=24&fields=product_name,brands,quantity,nutriscore_grade,image_front_small_url,nutriments,code`;
       const res = await fetch(url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      const valid = (data.products || []).filter((p) => p.product_name);
-      setItems(valid);
+
+      // Keep accurate, complete products that have real nutrition facts
+      const accurate = (data.products || [])
+        .filter((p) => {
+          if (!p.product_name || p.product_name.trim().length < 2) return false;
+          const n = p.nutriments || {};
+          const hasNutrition =
+            Number(n["energy-kcal_100g"] || 0) > 0 ||
+            Number(n.proteins_100g || 0) > 0;
+          return hasNutrition;
+        })
+        .sort((a, b) => {
+          const aScore = (a.image_front_small_url ? 2 : 0) + (a.brands ? 1 : 0);
+          const bScore = (b.image_front_small_url ? 2 : 0) + (b.brands ? 1 : 0);
+          return bScore - aScore;
+        })
+        .slice(0, 12);
+
+      setItems(accurate);
     } catch {
       setError("Could not load live nutrition data right now. Please try again.");
       setItems([]);
@@ -59,9 +85,14 @@ const LiveNutritionFinder = () => {
               Live Global Food & Supplement Finder
             </h2>
             <p className="text-xs text-gray-500">
-              Real-time product names, images & macros per 100g via Open Food Facts — order on any store in 1 tap.
+              Verified real-world products sorted by scan popularity with Nutri-Score & macros per 100g.
             </p>
           </div>
+          {!loading && items.length > 0 && (
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto">
+              {items.length} verified results
+            </span>
+          )}
         </div>
 
         <form
@@ -77,7 +108,7 @@ const LiveNutritionFinder = () => {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search any food or supplement (e.g. Whey Protein, Oats, Paneer)..."
+              placeholder="Search any real food or supplement (e.g. Whey Protein, Oats, Paneer)..."
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
@@ -127,6 +158,10 @@ const LiveNutritionFinder = () => {
             />
           ))}
         </div>
+      ) : items.length === 0 ? (
+        <div className="bg-white rounded-2xl p-10 text-center border border-gray-200 text-sm text-gray-500">
+          No verified nutrition results found for "{query}". Try a simpler keyword like "Oats", "Paneer", or "Whey Protein".
+        </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {items.map((item, idx) => {
@@ -135,6 +170,9 @@ const LiveNutritionFinder = () => {
             const protein = Number(n.proteins_100g || 0).toFixed(1);
             const carbs = Number(n.carbohydrates_100g || 0).toFixed(1);
             const fat = Number(n.fat_100g || 0).toFixed(1);
+            const grade = item.nutriscore_grade?.toLowerCase();
+            const gradeClass = NUTRISCORE_COLORS[grade];
+            const isHighProtein = Number(protein) >= 15;
 
             return (
               <div
@@ -142,7 +180,7 @@ const LiveNutritionFinder = () => {
                 className="bg-white rounded-2xl border border-gray-100 shadow-md hover:shadow-xl transition-all p-4 flex flex-col justify-between"
               >
                 <div>
-                  <div className="h-36 bg-gray-50 rounded-xl flex items-center justify-center overflow-hidden mb-3">
+                  <div className="relative h-36 bg-gray-50 rounded-xl flex items-center justify-center overflow-hidden mb-3">
                     {item.image_front_small_url ? (
                       <img
                         src={item.image_front_small_url}
@@ -152,13 +190,36 @@ const LiveNutritionFinder = () => {
                     ) : (
                       <span className="text-xs text-gray-400">No image</span>
                     )}
+                    {gradeClass && (
+                      <span
+                        className={`absolute top-2 left-2 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md shadow-sm ${gradeClass}`}
+                        title={`Nutri-Score ${grade.toUpperCase()}`}
+                      >
+                        Nutri-Score {grade.toUpperCase()}
+                      </span>
+                    )}
+                    {isHighProtein && (
+                      <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white shadow-sm">
+                        <FiAward className="w-2.5 h-2.5" />
+                        High Protein
+                      </span>
+                    )}
                   </div>
 
-                  {item.brands && (
-                    <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 mb-1.5">
-                      {item.brands.split(",")[0]}
-                    </span>
-                  )}
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    {item.brands ? (
+                      <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 truncate">
+                        {item.brands.split(",")[0]}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    {item.quantity && (
+                      <span className="text-[10px] font-medium text-gray-500 shrink-0">
+                        {item.quantity}
+                      </span>
+                    )}
+                  </div>
 
                   <h3 className="text-sm font-bold text-gray-900 line-clamp-2 mb-2">
                     {item.product_name}
