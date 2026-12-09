@@ -1176,20 +1176,23 @@ function Dashboard() {
           <div className="lg:col-span-3 space-y-8 lg:space-y-12">
             {/* Modern Welcome Section */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="md:col-span-2 relative bg-gradient-to-br from-white via-white to-purple-50/30 backdrop-blur-xl rounded-3xl p-8 shadow-2xl shadow-purple-200/20 border border-purple-100/50 overflow-hidden group hover:shadow-3xl hover:shadow-purple-300/30 transition-all duration-500">
-                {/* Background decorative elements */}
-                <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-purple-500/10 to-indigo-500/20 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700"></div>
-                <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-emerald-500/10 to-teal-500/20 rounded-full blur-2xl"></div>
+              <div className="md:col-span-2 relative bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 text-white rounded-3xl p-8 shadow-2xl shadow-indigo-900/25 border border-white/10 overflow-hidden group transition-all duration-500">
+                {/* Ambient Aurora Glows */}
+                <div className="absolute -top-12 -right-12 w-56 h-56 bg-gradient-to-br from-emerald-400/25 to-cyan-400/15 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-700"></div>
+                <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-gradient-to-tr from-purple-500/25 to-pink-500/15 rounded-full blur-3xl"></div>
                 
                 <div className="relative z-10">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                      <Activity size={24} className="text-white" />
+                  <div className="flex items-center gap-3.5 mb-4">
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/25 group-hover:scale-110 transition-transform duration-300">
+                      <Activity size={24} className="text-slate-950" />
                     </div>
                     <div>
-                      <h1 className="text-4xl font-bold text-gray-900 tracking-tight group-hover:text-purple-900 transition-colors duration-300">
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-300/90 mb-0.5">
+                        WellNest Command Center
+                      </p>
+                      <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
                         Welcome back,{" "}
-                        <span className="bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
+                        <span className="bg-gradient-to-r from-emerald-300 via-cyan-300 to-indigo-300 bg-clip-text text-transparent">
                           {user?.username?.split(" ")[0] || "User"}
                         </span>
                         !
@@ -1197,49 +1200,49 @@ function Dashboard() {
                     </div>
                   </div>
                   
-                  <p className="text-lg text-gray-600 leading-relaxed mb-8 font-medium">
-                    Dive into your personalized nutrition plan and track your wellness journey with AI-powered insights.
+                  <p className="text-base sm:text-lg text-indigo-100/85 leading-relaxed mb-7 font-normal max-w-xl">
+                    Dive into your personalized nutrition plan, track hydration, and chat live with Aarav AI.
                   </p>
                   
-                  <div className="flex flex-wrap gap-4">
+                  <div className="flex flex-wrap gap-3">
                     <button
                       onClick={() =>
                         todayRef.current?.scrollIntoView({ behavior: "smooth" })
                       }
-                      className="group/btn flex items-center gap-3 px-6 py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-2xl hover:from-purple-700 hover:to-indigo-700 transition-all duration-300 shadow-lg shadow-purple-300/40 hover:shadow-xl hover:shadow-purple-400/50 hover:-translate-y-1"
+                      className="group/btn flex items-center gap-2.5 px-5 py-3 bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-bold rounded-2xl hover:from-emerald-300 hover:to-teal-300 transition-all duration-300 shadow-lg shadow-emerald-500/25 hover:-translate-y-0.5 text-sm"
                     >
-                      <Utensils size={20} className="group-hover/btn:rotate-12 transition-transform duration-300" />
+                      <Utensils size={18} className="group-hover/btn:rotate-12 transition-transform duration-300" />
                       <span>Log Your Meal</span>
-                      <ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform duration-300" />
+                      <ArrowRight size={15} className="group-hover/btn:translate-x-1 transition-transform duration-300" />
                     </button>
                     <button 
                       onClick={() =>
                         historyRef.current?.scrollIntoView({ behavior: "smooth" })
                       }
-                      className="group/btn flex items-center gap-3 px-6 py-3.5 bg-white/80 text-gray-700 font-semibold rounded-2xl hover:bg-white transition-all duration-300 shadow-lg shadow-gray-200/40 hover:shadow-xl hover:shadow-gray-300/50 hover:-translate-y-1 border border-gray-200/50"
+                      className="group/btn flex items-center gap-2.5 px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-2xl transition-all duration-300 border border-white/15 backdrop-blur-md hover:-translate-y-0.5 text-sm"
                     >
-                      <Clock size={20} className="group-hover/btn:rotate-12 transition-transform duration-300" />
+                      <Clock size={18} className="text-indigo-200 group-hover/btn:rotate-12 transition-transform duration-300" />
                       <span>View History</span>
-                      <ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform duration-300" />
+                      <ArrowRight size={15} className="group-hover/btn:translate-x-1 transition-transform duration-300" />
                     </button>
                     <button
                       onClick={() => navigate("/dashboard/AI")}
-                      className="group/btn flex items-center gap-3 px-6 py-3.5 bg-gray-900 text-white font-semibold rounded-2xl hover:bg-black transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-1"
+                      className="group/btn flex items-center gap-2.5 px-5 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white font-bold rounded-2xl transition-all duration-300 shadow-lg shadow-indigo-500/30 hover:-translate-y-0.5 text-sm"
                     >
-                      <MessageCircle size={20} className="text-emerald-400 group-hover/btn:scale-110 transition-transform duration-300" />
+                      <MessageCircle size={18} className="group-hover/btn:scale-110 transition-transform duration-300" />
                       <span>Aarav AI</span>
-                      <ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform duration-300" />
+                      <ArrowRight size={15} className="group-hover/btn:translate-x-1 transition-transform duration-300" />
                     </button>
                   </div>
-                  <div className="mt-6 pt-5 border-t border-purple-100/70 flex flex-wrap items-center gap-2.5 text-xs font-semibold">
-                    <span className="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <div className="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center gap-2.5 text-xs font-semibold">
+                    <span className="px-3 py-1.5 rounded-full bg-emerald-400/15 text-emerald-200 border border-emerald-400/30">
                       Meals Logged Today: {todayCompleted?.size || 0}/3
                     </span>
-                    <span className="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    <span className="px-3 py-1.5 rounded-full bg-indigo-400/15 text-indigo-200 border border-indigo-400/30">
                       Calories Today: {nutritionalData.calories.current} / {nutritionalData.calories.max} kcal
                     </span>
                     {user?.fitnessGoal && (
-                      <span className="px-3 py-1.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
+                      <span className="px-3 py-1.5 rounded-full bg-purple-400/15 text-purple-200 border border-purple-400/30">
                         Goal: {user.fitnessGoal}
                       </span>
                     )}
