@@ -1222,6 +1222,27 @@ function Dashboard() {
                       <span>View History</span>
                       <ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform duration-300" />
                     </button>
+                    <button
+                      onClick={() => navigate("/dashboard/AI")}
+                      className="group/btn flex items-center gap-3 px-6 py-3.5 bg-gray-900 text-white font-semibold rounded-2xl hover:bg-black transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-1"
+                    >
+                      <MessageCircle size={20} className="text-emerald-400 group-hover/btn:scale-110 transition-transform duration-300" />
+                      <span>Aarav AI</span>
+                      <ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform duration-300" />
+                    </button>
+                  </div>
+                  <div className="mt-6 pt-5 border-t border-purple-100/70 flex flex-wrap items-center gap-2.5 text-xs font-semibold">
+                    <span className="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      Meals Logged Today: {loggedMeals.length}/3
+                    </span>
+                    <span className="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      Calories Today: {nutritionalData.calories.current} / {nutritionalData.calories.max} kcal
+                    </span>
+                    {user?.fitnessGoal && (
+                      <span className="px-3 py-1.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
+                        Goal: {user.fitnessGoal}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1516,6 +1537,11 @@ function Dashboard() {
                 />
                 </div>
               )}
+            </div>
+
+            {/* Mobile Hydration Tracker */}
+            <div className="lg:hidden mb-12">
+              <HydrationTracker />
             </div>
 
             {/* Modern Meal Log History Section */}
