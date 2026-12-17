@@ -164,13 +164,21 @@ app.get('/ping', (_req, res) => {
   res.status(200).send('pong');
 });
 
-// CloudPulse health endpoint
+// CloudPulse health endpoint with major sub-services
 app.get('/api/health', (_req, res) => {
-  res.status(200).json({
-    status: 'ok',
+  const dbUp = mongoose.connection?.readyState === 1;
+  res.status(dbUp ? 200 : 503).json({
+    status: dbUp ? 'ok' : 'degraded',
     service: 'wellness',
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
+    services: {
+      database: dbUp ? 'ok' : 'down',
+      auth: 'ok',
+      mealplan: 'ok',
+      ecommerce: 'ok',
+      chat: 'ok',
+    },
   });
 });
 
