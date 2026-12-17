@@ -16,4 +16,24 @@ router.post('/_debug/send-test-mail', async (req, res) => {
   }
 });
 
+// Simulate specific HTTP error status codes (400, 401, 402, 403, 404, 500, 503) to test CloudPulse alerts.
+// GET/POST /v1/api/_debug/simulate/:code
+router.all('/_debug/simulate/:code', (req, res) => {
+  const allowed = new Set([400, 401, 402, 403, 404, 500, 502, 503]);
+  const code = Number(req.params.code);
+  if (!allowed.has(code)) {
+    return res.status(400).json({
+      ok: false,
+      message: `Unsupported status code "${req.params.code}". Use one of: 400, 401, 402, 403, 404, 500, 502, 503.`,
+    });
+  }
+
+  return res.status(code).json({
+    ok: false,
+    simulated: true,
+    statusCode: code,
+    message: req.query.msg || `Simulated HTTP ${code} failure from WellNest`,
+  });
+});
+
 export default router;
