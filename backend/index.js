@@ -215,6 +215,27 @@ function reportErrorToCloudPulse(err, req) {
   }
 }
 
+function sendCloudPulseHandshake() {
+  const uri = process.env.CLOUDPULSE_URI;
+  if (!uri) return;
+  try {
+    const parsed = new URL(uri);
+    const credentials = Buffer.from(
+      `${decodeURIComponent(parsed.username)}:${decodeURIComponent(parsed.password)}`
+    ).toString('base64');
+    const connectPath = parsed.pathname.replace(/\/alert$/, '/connect');
+
+    fetch(`${parsed.origin}${connectPath}`, {
+      method: 'POST',
+      headers: { Authorization: `Basic ${credentials}` },
+    }).catch((err) => console.error('CloudPulse handshake failed:', err.message));
+  } catch (parseErr) {
+    console.error('Invalid CLOUDPULSE_URI:', parseErr.message);
+  }
+}
+
+sendCloudPulseHandshake();
+
 // Global error handler
 app.use((err, req, res, next) => {
   console.error('Global error handler:', err);
