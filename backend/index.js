@@ -164,6 +164,16 @@ app.get('/ping', (_req, res) => {
   res.status(200).send('pong');
 });
 
+// CloudPulse health endpoint
+app.get('/api/health', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    service: 'wellness',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // API Routes
 app.use('/v1/api/mealplan', mealplanRoutes);
 app.use('/v1/api/message', messageRoutes);
@@ -179,10 +189,40 @@ app.use('/v1/api', debugRouter);
 app.use('/v1/api/ecommerce', ecommerceRoutes);
 app.use("/api/products", productRoutes);
 
+function reportErrorToCloudPulse(err, req) {
+  const uri = process.env.CLOUDPULSE_URI;
+  if (!uri) return;
+  try {
+    const parsed = new URL(uri);
+    const credentials = Buffer.from(
+      `${decodeURIComponent(parsed.username)}:${decodeURIComponent(parsed.password)}`
+    ).toString('base64');
+
+    fetch(`${parsed.origin}${parsed.pathname}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Basic ${credentials}`,
+      },
+      body: JSON.stringify({
+        title: `500 on ${req.method} ${req.originalUrl || req.url}`,
+        description: err.message || 'Internal Server Error',
+        severity: 'P1-Critical',
+      }),
+    }).catch((reportErr) => console.error('CloudPulse report failed:', reportErr.message));
+  } catch (parseErr) {
+    console.error('Invalid CLOUDPULSE_URI:', parseErr.message);
+  }
+}
+
 // Global error handler
 app.use((err, req, res, next) => {
   console.error('Global error handler:', err);
-  res.status(err.status || 500).json({
+  const statusCode = err.status || 500;
+  if (statusCode >= 500) {
+    reportErrorToCloudPulse(err, req);
+  }
+  res.status(statusCode).json({
     success: false,
     message: err.message || 'Internal Server Error',
     error: process.env.NODE_ENV === 'development' ? err.stack : undefined
