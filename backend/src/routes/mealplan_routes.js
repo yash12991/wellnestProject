@@ -38,9 +38,6 @@ router.post('/save', async (req, res) => {
 
 // Get the latest meal plan for a user
 router.get('/latest/:userId', async (req, res) => {
-  return res.status(500).json({
-    message: 'Meal plan service temporarily unavailable (simulated outage for CloudPulse check)',
-  });
   try {
     const { userId } = req.params;
     const mealPlan = await MealPlan.findOne({ userId }).sort({ createdAt: -1 });
