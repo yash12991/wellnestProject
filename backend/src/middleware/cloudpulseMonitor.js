@@ -56,6 +56,7 @@ function detectSubService(routePath) {
   if (lower.includes('/auth') || lower.includes('/oauth')) return 'auth';
   if (lower.includes('/ecommerce') || lower.includes('/products')) return 'ecommerce';
   if (lower.includes('/chat') || lower.includes('/message')) return 'chat';
+  if (lower.includes('/database')) return 'database';
   return undefined;
 }
 

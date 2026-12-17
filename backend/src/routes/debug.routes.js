@@ -36,4 +36,28 @@ router.all('/_debug/simulate/:code', (req, res) => {
   });
 });
 
+// Simulate a failure for a specific sub-service (mealplan, auth, ecommerce, chat, database)
+// GET/POST /v1/api/_debug/simulate-service/:service/:code
+router.all('/_debug/simulate-service/:service/:code', (req, res) => {
+  const allowedServices = new Set(['mealplan', 'auth', 'ecommerce', 'chat', 'database']);
+  const allowedCodes = new Set([400, 401, 402, 403, 404, 500, 502, 503]);
+  const service = String(req.params.service || '').toLowerCase();
+  const code = Number(req.params.code);
+
+  if (!allowedServices.has(service)) {
+    return res.status(400).json({ ok: false, message: `Unsupported service "${service}".` });
+  }
+  if (!allowedCodes.has(code)) {
+    return res.status(400).json({ ok: false, message: `Unsupported status code "${req.params.code}".` });
+  }
+
+  return res.status(code).json({
+    ok: false,
+    simulated: true,
+    service,
+    statusCode: code,
+    message: `Simulated ${service} failure (HTTP ${code}) from WellNest`,
+  });
+});
+
 export default router;
