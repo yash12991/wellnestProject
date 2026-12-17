@@ -18,7 +18,7 @@ import mongoose from 'mongoose';
 import session from 'express-session';
 
 import connectDB from './src/config/db.js';
-import { cloudpulseErrorMonitor, notifyCloudPulseConnect } from './src/middleware/cloudpulseMonitor.js';
+import { cloudpulseErrorMonitor } from './src/middleware/cloudpulseMonitor.js';
 
 // Import passport config AFTER dotenv is configured
 const { default: passport } = await import('./src/config/passport.js');
@@ -34,7 +34,6 @@ import productRoutes from "./src/routes/productRoutes.js";
 
 // Connect to MongoDB
 connectDB();
-void notifyCloudPulseConnect({ api: 'ok', database: 'connected' });
 
 const app = express();
 
