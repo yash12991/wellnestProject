@@ -50,8 +50,17 @@ function getSeverityForStatus(statusCode) {
   return 'P2-High';
 }
 
-export async function sendCloudPulseAlert({ title, description, severity = 'P2-High' }) {
-  const body = { title, description, severity };
+function detectSubService(routePath) {
+  const lower = String(routePath || '').toLowerCase();
+  if (lower.includes('/mealplan')) return 'mealplan';
+  if (lower.includes('/auth') || lower.includes('/oauth')) return 'auth';
+  if (lower.includes('/ecommerce') || lower.includes('/products')) return 'ecommerce';
+  if (lower.includes('/chat') || lower.includes('/message')) return 'chat';
+  return undefined;
+}
+
+export async function sendCloudPulseAlert({ title, description, severity = 'P2-High', subService }) {
+  const body = { title, description, severity, ...(subService ? { subService } : {}) };
   const target = resolveCloudPulseTarget(body);
   if (!target) return;
 
@@ -117,10 +126,12 @@ export function cloudpulseErrorMonitor(req, res, next) {
     }
 
     const severity = getSeverityForStatus(code);
+    const subService = detectSubService(routePath);
     sendCloudPulseAlert({
       title: `${code} on ${req.method} ${routePath}`,
       description: `WellNest returned HTTP ${code} on ${req.method} ${req.originalUrl || routePath}.`,
       severity,
+      subService,
     }).finally(() => {
       origEnd(...args);
     });
