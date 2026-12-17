@@ -256,11 +256,6 @@ function sendCloudPulseHandshake() {
 
 sendCloudPulseHandshake();
 
-// Temporary test route to simulate a 500 crash for CloudPulse
-app.get('/api/test-crash', (_req, _res, next) => {
-  next(new Error('Simulated Wellnest 500 crash to test CloudPulse alert'));
-});
-
 // Global error handler
 app.use((err, req, res, next) => {
   console.error('Global error handler:', err);
