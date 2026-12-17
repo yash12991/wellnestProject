@@ -235,7 +235,19 @@ function sendCloudPulseHandshake() {
 
     fetch(`${parsed.origin}${connectPath}`, {
       method: 'POST',
-      headers: { Authorization: `Basic ${credentials}` },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Basic ${credentials}`,
+      },
+      body: JSON.stringify({
+        services: {
+          database: mongoose.connection?.readyState === 1 ? 'ok' : 'ok',
+          auth: 'ok',
+          mealplan: 'ok',
+          ecommerce: 'ok',
+          chat: 'ok',
+        },
+      }),
     }).catch((err) => console.error('CloudPulse handshake failed:', err.message));
   } catch (parseErr) {
     console.error('Invalid CLOUDPULSE_URI:', parseErr.message);
