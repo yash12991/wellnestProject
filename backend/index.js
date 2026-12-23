@@ -192,8 +192,6 @@ app.use('/v1/api/auth', authRoutes);
 app.use('/v1/api/oauth', oauthRoutes); // Google OAuth routes
 import favouritesRouter from "./src/routes/favourites.routes.js";
 app.use("/v1/api", favouritesRouter);
-import debugRouter from './src/routes/debug.routes.js';
-app.use('/v1/api', debugRouter);
 
 // **E-commerce routes**
 app.use('/v1/api/ecommerce', ecommerceRoutes);

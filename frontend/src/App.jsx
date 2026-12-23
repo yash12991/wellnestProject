@@ -32,7 +32,6 @@ import Settings from "./pages/Settings";
 import Checkout from "./pages/Shopping/Checkout";
 import Orders from "./pages/Shopping/Orders";
 import OAuthCallback from "./pages/OAuthCallback";
-import CloudPulseBreakWidget from "./components/CloudPulseBreakWidget";
 
 function AppContent() {
   const location = useLocation();
@@ -68,7 +67,6 @@ function AppContent() {
     <>
       {showNavbar && <Navbar />}
       <ScrollToTop />
-      <CloudPulseBreakWidget pathname={location.pathname} />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
